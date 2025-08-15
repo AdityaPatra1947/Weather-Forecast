@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+
+<head>
+  <meta charset="utf-8">
+  <title>Weather Forecast</title>
+  <!-- Latest compiled and minified CSS -->
+  <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.4.0/css/bootstrap.min.css">
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;700&family=Roboto:wght@300;400;500&display=swap" rel="stylesheet">
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css">
+  <!-- jQuery library -->
+  <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.4.1/jquery.min.js"></script>
+  <!-- Latest compiled JavaScript -->
+  <script src="https://maxcdn.bootstrapcdn.com/bootstrap/3.4.0/js/bootstrap.min.js"></script>
+  
+  <style>
+    body {
+      font-family: 'Roboto', sans-serif;
+      background: linear-gradient(rgba(0, 0, 0, 0.6), rgba(0, 0, 0, 0.6)), url('https://images.unsplash.com/photo-1504608524841-42fe6f032b4b?ixlib=rb-1.2.1&auto=format&fit=crop&w=1950&q=80');
+      background-size: cover;
+      background-position: center;
+      background-attachment: fixed;
+      color: #fff;
+      min-height: 100vh;
+    }
+    .app-container {
+      padding: 30px;
+      background-color: rgba(0, 0, 0, 0.5);
+      border-radius: 15px;
+      box-shadow: 0 10px 20px rgba(0, 0, 0, 0.3);
+      margin-top: 50px;
+      margin-bottom: 50px;
+    }
+    .app-header {
+      background: linear-gradient(135deg, #1e5799 0%, #207cca 100%);
+      color: white;
+      padding: 20px 0;
+      border-radius: 10px 10px 0 0;
+      margin-bottom: 30px;
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+    }
+    .app-title {
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 700;
+      font-size: 2.5em;
+      text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+      margin: 0;
+    }
+    .search-container {
+      margin-bottom: 40px;
+    }
+    .form-control {
+      height: 50px;
+      font-size: 18px;
+      border-radius: 25px 0 0 25px;
+      border: none;
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+    }
+    .btn-search {
+      height: 50px;
+      border-radius: 0 25px 25px 0;
+      background: linear-gradient(135deg, #1e5799 0%, #207cca 100%);
+      color: white;
+      border: none;
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+    }
+    .btn-location {
+      height: 50px;
+      border-radius: 0 25px 25px 0;
+      background: linear-gradient(135deg, #28a745 0%, #218838 100%);
+      color: white;
+      border: none;
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+    }
+    .weather-info {
+      background-color: rgba(255, 255, 255, 0.1);
+      border-radius: 15px;
+      padding: 25px;
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+    }
+    .city-name {
+      font-family: 'Montserrat', sans-serif;
+      font-size: 2.8em;
+      font-weight: 700;
+      margin-bottom: 20px;
+      color: #fff;
+      text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+    }
+    .weather-detail {
+      font-size: 1.2em;
+      margin-bottom: 15px;
+      color: #f0f0f0;
+    }
+    .weather-detail i {
+      margin-right: 10px;
+      color: #3498db;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <div class="row">
+      <div class="col-md-8 col-md-offset-2 app-container">
+        <!-- App Header -->
+        <div class="app-header text-center">
+          <h1 class="app-title"><i class="fas fa-cloud-sun"></i> Weather Forecast</h1>
+        </div>
+        
+        <!-- Search Form -->
+        <div class="search-container">
+          <form action="" method="post">
+            {% csrf_token %}
+            <div class="input-group">
+              <input type="text" class="form-control" name="city" placeholder="Enter city name...">
+              <!-- Hidden fields for location -->
+              <input type="hidden" name="lat" id="lat">
+              <input type="hidden" name="lon" id="lon">
+              
+              <div class="input-group-btn">
+                <!-- Search Button -->
+                <button class="btn btn-search" type="submit" title="Search by city">
+                  <i class="fas fa-search"></i>
+                </button>
+                <!-- Use My Location Button -->
+                <button class="btn btn-location" type="button" onclick="getLocation()" title="Use my location">
+                  <i class="fas fa-map-marker-alt"></i>
+                </button>
+              </div>
+            </div>
+          </form>
+        </div>
+
+        {% if error_message %}
+        <div class="alert alert-danger text-center" style="margin-bottom: 20px; border-radius: 10px;">
+          <i class="fas fa-exclamation-triangle"></i> {{ error_message }}
+        </div>
+        {% endif %}
+
+        <!-- Weather Results -->
+        {% if data.country_code %}
+        <div class="weather-info">
+          <h1 class="city-name text-center">{{ city }}</h1>
+          <div class="row">
+            <div class="col-md-6">
+              <div class="weather-detail"><i class="fas fa-flag"></i> <strong>Country:</strong> {{ data.country_code }}</div>
+              <div class="weather-detail"><i class="fas fa-map-marker-alt"></i> <strong>Coordinates:</strong> {{ data.coordinate }}</div>
+              <div class="weather-detail"><i class="fas fa-cloud"></i> <strong>Weather:</strong> {{ data.weather_main }}</div>
+              <div class="weather-detail"><i class="fas fa-info-circle"></i> <strong>Description:</strong> {{ data.weather_desc }}</div>
+              <div class="weather-detail"><i class="fas fa-clock"></i> <strong>Data Time:</strong> {{ data.data_time }}</div>
+            </div>
+            <div class="col-md-6">
+              <div class="weather-detail"><i class="fas fa-temperature-high"></i> <strong>Temperature:</strong> {{ data.temp }} °C</div>
+              <div class="weather-detail"><i class="fas fa-compress-alt"></i> <strong>Pressure:</strong> {{ data.pressure }} hPa</div>
+              <div class="weather-detail"><i class="fas fa-tint"></i> <strong>Humidity:</strong> {{ data.humidity }}%</div>
+              <div class="weather-detail"><i class="fas fa-wind"></i> <strong>Wind Speed:</strong> {{ data.wind_speed }}</div>
+              <div class="weather-detail"><i class="fas fa-compass"></i> <strong>Wind Direction:</strong> {{ data.wind_deg }}°</div>
+              <div class="weather-detail"><i class="fas fa-cloud"></i> <strong>Cloudiness:</strong> {{ data.cloudiness }}%</div>
+              <div class="weather-detail"><i class="fas fa-cloud-showers-heavy"></i> <strong>Rain (1h):</strong> {{ data.rain_1h }} mm</div>
+              <div class="weather-detail"><i class="fas fa-snowflake"></i> <strong>Snow (1h):</strong> {{ data.snow_1h }} mm</div>
+              <div class="weather-detail"><i class="fas fa-sun"></i> <strong>Sunrise:</strong> {{ data.sunrise }}</div>
+              <div class="weather-detail"><i class="fas fa-moon"></i> <strong>Sunset:</strong> {{ data.sunset }}</div>
+              <div class="weather-detail"><i class="fas fa-globe"></i> <strong>Timezone:</strong> {{ data.timezone }} sec from UTC</div>
+            </div>
+          </div>
+        </div>
+        {% elif not error_message %}
+        <div class="text-center" style="margin-top: 30px;">
+          <p style="font-size: 1.2em;">Enter a city name or use your location to get the current weather</p>
+          <i class="fas fa-cloud-sun" style="font-size: 5em; margin-top: 20px; color: #3498db;"></i>
+        </div>
+        {% endif %}
+        
+        <!-- Footer -->
+        <div class="text-center" style="margin-top: 40px; font-size: 0.9em; color: #ccc;">
+          <p>© 2025 Weather Forecast App | Powered by OpenWeatherMap</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- JS for Geolocation -->
+  <script>
+  function getLocation() {
+    if (navigator.geolocation) {
+      navigator.geolocation.getCurrentPosition((position) => {
+        document.getElementById('lat').value = position.coords.latitude;
+        document.getElementById('lon').value = position.coords.longitude;
+        document.querySelector('.search-container form').submit();
+      }, () => {
+        alert("Location access denied. Please allow location permission.");
+      });
+    } else {
+      alert("Geolocation is not supported by your browser.");
+    }
+  }
+  </script>
+</body>
+</html>
